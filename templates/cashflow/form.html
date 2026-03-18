@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Новая запись ДДС</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" id="cashflow-form">
+                    {% csrf_token %}
+
+                    {# Проходим циклом по полям формы #}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-success">Сохранить</button>
+                        <a href="{% url 'index' %}" class="btn btn-outline-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('id_transaction_type').addEventListener('change', function() {
+        const typeId = this.value;
+        const url = document.getElementById('cashFlowForm').getAttribute('data-categories-url');
+
+        fetch(`${url}?type_id=${typeId}`)
+            .then(response => response.json())
+            .then(data => {
+                let select = document.getElementById('id_category');
+                select.innerHTML = '<option value="">---------</option>';
+                data.forEach(item => {
+                    select.innerHTML += `<option value="${item.id}">${item.name}</option>`;
+                });
+            });
+    });
+
+    document.getElementById('id_category').addEventListener('change', function() {
+        const catId = this.value;
+        const url = document.getElementById('cashFlowForm').getAttribute('data-subcategories-url');
+
+        fetch(`${url}?category_id=${catId}`)
+            .then(response => response.json())
+            .then(data => {
+                let select = document.getElementById('id_subcategory');
+                select.innerHTML = '<option value="">---------</option>';
+                data.forEach(item => {
+                    select.innerHTML += `<option value="${item.id}">${item.name}</option>`;
+                });
+            });
+    });
+</script>
+{% endblock %}

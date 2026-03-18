@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-white">Движение денежных средств</h2>
+    <a href="{% url 'record_create' %}" class="btn btn-primary shadow-sm">+ Новая запись</a>
+</div>
+
+<div class="card bg-secondary text-white shadow-sm mb-4 border-0">
+    <div class="card-header bg-black text-white fw-bold">Поиск и фильтрация</div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            {% for field in filter.form %}
+                <div class="col-md-4">
+                    <label class="form-label small text-light">{{ field.label }}</label>
+                    {# Здесь Django вставит input, добавим ему стиль через CSS если нужно #}
+                    {{ field }}
+                </div>
+            {% endfor %}
+            <div class="col-12 text-end">
+                <button type="submit" class="btn btn-primary px-4">Применить</button>
+                <a href="{% url 'index' %}" class="btn btn-dark border-secondary">Сброс</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card bg-dark shadow border-0">
+    <div class="card-body p-0">
+        <table class="table table-dark table-hover mb-0">
+            <thead>
+                <tr class="table-active">
+                    <th>Дата</th>
+                    <th>Статус</th>
+                    <th>Тип</th>
+                    <th>Категория / Подкатегория</th>
+                    <th>Сумма</th>
+                    <th class="text-center">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in filter.qs %}
+                <tr>
+                    <td class="align-middle">{{ record.date|date:"d.m.Y" }}</td>
+                    <td class="align-middle">
+                        <span class="badge bg-primary">{{ record.status }}</span>
+                    </td>
+                    <td class="align-middle">{{ record.transaction_type }}</td>
+                    <td class="align-middle">
+                        {{ record.category.name }} <br>
+                        <small class="text-info opacity-75">{{ record.subcategory.name }}</small>
+                    </td>
+                    <td class="align-middle"><strong class="text-warning">{{ record.amount }} ₽</strong></td>
+                    <td class="text-center align-middle">
+                        <a href="{% url 'record_update' record.pk %}" class="btn btn-sm btn-outline-light border-0">⚙️</a>
+                        <a href="{% url 'record_delete' record.pk %}" class="btn btn-sm btn-outline-danger border-0">🗑️</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">Ничего не найдено по вашему запросу.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
